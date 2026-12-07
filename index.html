@@ -644,6 +644,7 @@ let cur=null;
 let adultShow=(()=>{try{return localStorage.getItem("lu-adult")==="1"}catch(e){return false}})();
 let adultOK=adultShow||(()=>{try{return sessionStorage.getItem("lu-adult")==="1"}catch(e){return false}})();
 const setAdult=()=>{adultOK=true;adultShow=true;try{sessionStorage.setItem("lu-adult","1");localStorage.setItem("lu-adult","1")}catch(e){}};
+if(ZONE&&adultOK&&!adultShow)setAdult();
 const hideAdult=()=>{try{sessionStorage.removeItem("lu-adult");localStorage.removeItem("lu-adult")}catch(e){}location.replace(location.pathname)};
 function gate(it){const T0=t();
   app.innerHTML=`<div class="wrap"><section class="agegate" role="dialog" aria-modal="false" aria-labelledby="ag-h" aria-describedby="ag-p">${IC.lock}<h1 id="ag-h">${T0.ageQ}</h1><p id="ag-p">${T0.ageNote}</p>
