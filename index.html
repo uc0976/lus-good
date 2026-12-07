@@ -508,7 +508,7 @@ function careRef(){const T0=t();
   <ul class="careref">${Object.entries(CARE).map(([k,[svg,l]])=>`<li><svg viewBox="0 0 32 32" aria-hidden="true">${svg}</svg><div><b>${esc(tx(l))}</b><code>${k}</code></div></li>`).join("")}</ul></div>`}
 function current(){const h=location.hash.slice(1);return h.startsWith("r-")?ITEMS.find(i=>"r-"+i.id===h):null}
 function scope(){return st.vs.length===1&&!st.cat?"v-"+st.vs[0]:st.cat||"all"}
-function chrome(){{$("fnote").hidden=ZONE;const z=$("zone");z.hidden=!ZONE;z.setAttribute("aria-label",t().zoneExit);z.title=t().zoneExit}
+function chrome(){{$("fnote").hidden=true;const z=$("zone");z.hidden=!ZONE;z.setAttribute("aria-label",t().zoneExit);z.title=t().zoneExit}
   const T0=t(),it=current();
   document.documentElement.lang=LANGS.find(l=>l[0]===L)[2];
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T0[e.dataset.t]);
@@ -747,6 +747,9 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if
   if(k==="set"){openSettings();return}st={...st,cat:"",vs:k==="all"?[]:[k.slice(2)]};goHome()});
 $("sform").onsubmit=e=>{e.preventDefault();st.q=q.value;q.blur();if(current())goHome();else render()};
 q.addEventListener("input",()=>{st.q=q.value;syncQ();if(!current())list()});
+const toZone=()=>{const u=new URL(location.href);u.search="?"+CONFIG.adultKey;u.hash="home";location.href=u.href};
+if(!ZONE){q.addEventListener("input",()=>{if(/^\s*(18\+|１８＋|r18)\s*$/i.test(q.value)){q.value="";st.q="";toZone()}});
+ let taps=0,tt=0;document.querySelector(".logo").addEventListener("click",()=>{clearTimeout(tt);if(++taps>=5){taps=0;toZone();return}tt=setTimeout(()=>taps=0,1500)})}
 $("qx").onclick=()=>{q.value="";st.q="";syncQ();q.focus();if(!current())list()};
 $("msearch").onclick=()=>{top.classList.add("searching");q.focus()};
 $("cancel").onclick=()=>{top.classList.remove("searching");q.value="";st.q="";syncQ();if(!current())list()};
