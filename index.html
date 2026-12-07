@@ -595,7 +595,7 @@ function radar(it){
   return `<svg class="radar" viewBox="-50 0 420 264" role="img" aria-label="${esc(t().radar+": "+it.st.map(s=>(lab(s))+" "+s[2]).join(", "))}">${g}</svg>`;
 }
 /* ---------- Markdown → 網站樣式 ----------
-   ## 小標、- 清單、1. 步驟、| 表格 |、![圖說](圖片網址)、[輪播]
+   ## 小標、- 清單、1. 步驟、| 表格 |、![圖說](圖片網址)、[輪播]、[輪播 1-3]
    同一段裡連續放兩張以上圖片會並排；圖片網址寫 art:tote 這類會用內建插圖 */
 function mdHtml(it){
   const T0=t(),src=it.md[L];const fallback=empty(src)&&L!=="zh";
@@ -609,9 +609,10 @@ function mdHtml(it){
     return `<figure>${box}${alt||(!isArt&&credit)?`<figcaption>${esc(alt)}${cap&&!isArt?credit:""}</figcaption>`:""}</figure>`};
   root.querySelectorAll("p").forEach(p=>{
     const txt=p.textContent.trim();
-    if(/^\[(輪播|carousel)\]$/i.test(txt)){
-      const d=document.createElement("div");
-      if(!usedCar&&it.photos&&it.photos.length){usedCar=true;d.className="bigcar";d.innerHTML=gallery(it)}
+    const cm=txt.match(/^\[(?:輪播|carousel)\s*([\d,，、\-~～\s]*)\]$/i);
+    if(cm){
+      const d=document.createElement("div"),pick=picks(cm[1]);
+      if(it.photos&&it.photos.length&&(pick||!usedCar)){if(!pick)usedCar=true;d.className="bigcar";d.innerHTML=gallery(it,pick)}
       p.replaceWith(d);return}
     const imgs=[...p.querySelectorAll("img")];
     if(imgs.length&&!txt&&[...p.childNodes].every(n=>n.nodeName==="IMG"||n.nodeName==="BR"||(n.nodeType===3&&!n.textContent.trim()))){
@@ -630,9 +631,15 @@ function mdHtml(it){
   const first=box.firstElementChild;
   return (fallback?`<p class="tnote">${T0.untr}</p>`:"")+(first&&first.tagName==="H2"?"":`<h2>${T0.article}</h2>`)+box.innerHTML;
 }
-function gallery(it){const T0=t(),n=(it.photos||it.gallery).length;
- return `<div class="gal1"><div class="gwin"><div class="gtrack" id="gt" tabindex="0" aria-label="${esc(tx(it.name))}">${it.photos?it.photos.map(([k,c])=>`<div class="gs">${photo(k,tx(it.name)+"："+tx(c))}<p class="gcap">${esc(tx(c))}</p></div>`).join(""):it.gallery.map((k,i)=>`<div class="gs">${art(k,{alt:i%2})}</div>`).join("")}</div>
- <span class="gcount" id="gc" aria-live="polite">1 / ${n}</span><button type="button" class="gb prev" data-g="-1" aria-label="${T0.prevImg}">${IC.chevL}</button><button type="button" class="gb next" data-g="1" aria-label="${T0.nextImg}">${IC.chevR}</button></div>${it.credit?`<p class="credit">${T0.imgSrc}：${esc(tx(it.credit))}</p>`:""}</div>`}
+function picks(x){x=String(x||"").trim();if(!x)return null;const o=[];x.split(/[,，、\s]+/).forEach(r=>{const m=r.match(/^(\d+)(?:[\-~～](\d+))?$/);if(m){const a=+m[1],b=m[2]?+m[2]:a;for(let i=Math.min(a,b);i<=Math.max(a,b);i++)o.push(i)}});return o.length?o:null}
+function wireGal(root){root.querySelectorAll(".gal1").forEach(g=>{const gt=g.querySelector(".gtrack"),gc=g.querySelector(".gcount");if(!gt)return;const n=gt.children.length,
+  upd=()=>{const i=Math.min(n-1,Math.max(0,Math.round(gt.scrollLeft/(gt.clientWidth||1))));gc.textContent=`${i+1} / ${n}`};
+  gt.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});
+  g.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>gt.scrollBy({left:(+b.dataset.g)*gt.clientWidth,behavior:"smooth"}));
+  gt.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();gt.scrollBy({left:(e.key==="ArrowRight"?1:-1)*gt.clientWidth,behavior:"smooth"})}}})}
+function gallery(it,pick){const T0=t(),ph=it.photos?(pick?pick.map(i=>it.photos[i-1]).filter(Boolean):it.photos):null,n=(ph||it.gallery).length;
+ return `<div class="gal1"><div class="gwin"><div class="gtrack" tabindex="0" aria-label="${esc(tx(it.name))}">${ph?ph.map(([k,c])=>`<div class="gs">${photo(k,tx(it.name)+"："+tx(c))}<p class="gcap">${esc(tx(c))}</p></div>`).join(""):it.gallery.map((k,i)=>`<div class="gs">${art(k,{alt:i%2})}</div>`).join("")}</div>
+ ${n>1?`<span class="gcount" aria-live="polite">1 / ${n}</span><button type="button" class="gb prev" data-g="-1" aria-label="${T0.prevImg}">${IC.chevL}</button><button type="button" class="gb next" data-g="1" aria-label="${T0.nextImg}">${IC.chevR}</button>`:""}</div>${it.credit?`<p class="credit">${T0.imgSrc}：${esc(tx(it.credit))}</p>`:""}</div>`}
 let cur=null;
 let adultShow=(()=>{try{return localStorage.getItem("lu-adult")==="1"}catch(e){return false}})();
 let adultOK=adultShow||(()=>{try{return sessionStorage.getItem("lu-adult")==="1"}catch(e){return false}})();
@@ -666,10 +673,7 @@ function review(it){if(it.adult&&!adultOK){cur=it;gate(it);return}cur=it;
   <div class="sec artwrap"><article class="article">${mdHtml(it)}
    ${it.later?`<h2>${T0.later}</h2><div class="later"><b>${esc(tx(it.later)[0])}</b><p>${esc(tx(it.later)[1])}</p></div>`:""}</article><nav class="toc" id="toc" aria-label="${T0.toc}" hidden></nav></div>
   <section class="sec rel" aria-labelledby="h-rel"><h2 id="h-rel">${T0.related}</h2><ul class="grid">${rel.map(card).join("")}</ul></section></div>`;
-  const gt=$("gt");if(gt){const n=(it.photos||it.gallery).length,upd=()=>{const i=Math.min(n-1,Math.max(0,Math.round(gt.scrollLeft/(gt.clientWidth||1))));$("gc").textContent=`${i+1} / ${n}`};
-   gt.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});
-   app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>gt.scrollBy({left:(+b.dataset.g)*gt.clientWidth,behavior:"smooth"}));
-   gt.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();gt.scrollBy({left:(e.key==="ArrowRight"?1:-1)*gt.clientWidth,behavior:"smooth"})}}}
+  wireGal(app);
   app.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();st={...st,cat:a.dataset.go,vs:[]};goHome()});
   buildToc(T0);
 }
