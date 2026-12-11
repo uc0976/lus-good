@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"%3E%3Cstyle%3E.b%7Bfill:%23fff%7D%40media %28prefers-color-scheme:dark%29%7B.b%7Bfill:%2322201e%7D%7D%3C/style%3E%3Crect class="b" width="32" height="32" rx="6"/%3E%3Crect x="10" y="6" width="12" height="20" fill="%23f0a032"/%3E%3Ccircle class="b" cx="16" cy="12" r="2"/%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABlklEQVR4Xu2WzUrDQBDHZzabkrS2itBjexK8iRefwJtHn0L02IuP4AsI3nwEn6AXTx5FUBA8KXiraKyQbj5GJglRbHezRYMU+iOHZDeZ/87OzGaQiKBORJ3GGWkSoBSAANC4iOwF1C4U694inQe8ruTlnsJXEE7mx0wQ0gS9NWd9U+erRoAIEMOrE/U4xEYn26tZoCAVNPq7rb3z/JPpl4wxkB66K+i2CgEUkMZsQsivEUpBeoYgGbOIiL8vLgIVsC3p8c2PKT1GD0pQQPQhNvad7SMASK5P04cLcFsGuyUWdYACEoXtntw5Rr+Lfpdv2j1IlCE75xEAZIFOH9wmqHe+3CY/JqqqRCoLrYDDmI5uYfwMqz0ee3viR46tJru+YREDIk6bSRBdDpytA47BzRlMApA+T1VhIQCQ5yKN7uLhYZGm0uNB/QlRYifAGsRLLtGV3hTWArkf82ORpr9jKVDJcosqWfwtMlYyZv2I4cDJZ2f9iu3OojikaMwmDD/9aAxxaIiEri/6s7bl3xqvjIVoHWuvg0+2yqYgOx69lAAAAABJRU5ErkJggg==" sizes="32x32" type="image/png">
@@ -44,7 +44,7 @@ html[lang^="nan-Latn"] .bar{grid-template-columns:8.5em minmax(0,1fr) 1.5em}
 .tnote{font-size:14px;color:var(--soft);background:var(--panel);padding:10px 14px}
 .tb .ib span{white-space:nowrap}
 /* top bar */
-.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 .top .wrap{display:flex;align-items:center;gap:24px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:18px;font-weight:700;white-space:nowrap}
 .logo i{width:12px;height:20px;background:var(--acc);position:relative;flex:none}
