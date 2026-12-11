@@ -1,12 +1,8 @@
 /* 小路的好物分享：心得編輯器的離線快取
    只處理編輯器需要的檔案；網站首頁與試算表資料照常走網路，不受影響。 */
-const VERSION = 'lu-editor-v1';
+const VERSION = 'lu-editor-v2';
 const CORE = [
   'editor.html',
-  'editor.webmanifest',
-  'editor-icon-180.png',
-  'editor-icon-192.png',
-  'editor-icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js'
 ];
