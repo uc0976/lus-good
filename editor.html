@@ -101,15 +101,14 @@ html[lang^="nan-Latn"] .bar{grid-template-columns:8.5em minmax(0,1fr) 1.5em}
 #catbar .ul{position:absolute;left:0;bottom:0;width:1px;height:2px;background:var(--ink);transform-origin:0 0;pointer-events:none;transition:transform .32s var(--ease)}
 .grid.stag>li{animation:cin .36s var(--ease) backwards;animation-delay:calc(var(--i,0)*40ms)}
 @keyframes cin{from{opacity:0;transform:translateY(10px)}}
-.veil.off .art>svg,.veil.off .art>img{filter:none;transform:none;animation:unblur .6s .12s var(--ease) backwards}
+.veil.off .art>svg{filter:none;transform:none;animation:unblur .6s .12s var(--ease) backwards}
 .veil.off>span{animation:unlock .45s .12s var(--ease) forwards}
+.veil.off .art>img,.pc .veil.off .art.photo>img{filter:none;transform:none;animation:unblur .6s .12s var(--ease) backwards}
 @keyframes unblur{from{filter:blur(16px) saturate(.6);transform:scale(1.1)}}
 @keyframes unlock{to{opacity:0;visibility:hidden}}
 html.vt-theme::view-transition-old(root),html.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
 html.vt-theme::view-transition-new(root){z-index:1}
-html.vt-page::view-transition-old(root),html.vt-page::view-transition-new(root){animation-duration:.22s}
-html.vt-page::view-transition-group(hero){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
-html.vt-page::view-transition-old(hero),html.vt-page::view-transition-new(hero){height:100%;object-fit:cover}
+
 /* list */
 .lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:28px 0 20px}
 .lhead h1{font-size:24px}
@@ -317,7 +316,7 @@ dialog.sheet[open]{animation:up .35s var(--ease)}
 .credit{margin:8px 0 0;font-size:12.5px;font-weight:600;color:var(--soft)}
 .gal+.credit{margin-top:-14px;margin-bottom:20px}
 .bigcar{margin:24px 0;max-width:640px}.bigcar .art.photo{background:#fff}.bigcar .art.photo img{object-fit:contain}.bigcar .gs .art{aspect-ratio:4/3}.gcap{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--soft)}.bigcar .gcount{bottom:auto;top:8px}
-.veil{position:relative;overflow:hidden;margin-bottom:10px}.veil .art{margin:0!important}.veil .art>svg,.veil .art>img{filter:blur(16px) saturate(.6);transform:scale(1.1)}
+.veil{position:relative;overflow:hidden;margin-bottom:10px}.veil .art{margin:0!important}.veil .art>svg,.veil .art>img,.pc .veil .art.photo>img{filter:blur(16px) saturate(.6);transform:scale(1.1)}
 .veil>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--card) 35%,transparent)}
 .veil>span svg{width:26px;height:26px}
 .agegate{max-width:520px;margin:clamp(40px,10vh,96px) auto;text-align:center;background:var(--card);border:1px solid var(--line);padding:clamp(28px,5vw,44px) clamp(20px,5vw,40px)}

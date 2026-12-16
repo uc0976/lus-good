@@ -1,6 +1,6 @@
 /* 小路的好物分享：心得編輯器的離線快取
    只處理編輯器需要的檔案；網站首頁與試算表資料照常走網路，不受影響。 */
-const VERSION = 'lu-editor-v4';
+const VERSION = 'lu-editor-v7';
 const CORE = [
   'editor.html',
   'fonts/genryu-m-0.woff2',
