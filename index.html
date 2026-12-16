@@ -569,7 +569,7 @@ function wbProbe(img){const src=img.currentSrc||img.src;if(WB.has(src))return WB
     if(new URL(src,location.href).origin===location.origin&&img.naturalWidth)return go(img);
     const im=new Image();im.crossOrigin="anonymous";im.onload=()=>go(im);im.onerror=()=>{WBv.set(src,"wbg");res("wbg")};im.src=src});
   WB.set(src,p);return p}
-app.addEventListener("load",e=>{const im=e.target;if(im.tagName!=="IMG"||!im.closest(".pc .art.photo")||im.closest(".veil:not(.off)"))return;
+app.addEventListener("load",e=>{const im=e.target;if(im.tagName!=="IMG"||!im.closest(".pc .art.photo,.head>.art.photo")||im.closest(".veil:not(.off)"))return;
   const set=id=>{im.style.filter=id?`url(#${id})`:""},src=im.currentSrc||im.src;
   if(WBv.has(src))set(WBv.get(src));else wbProbe(im).then(set)},true);
 function placeUl(){const bar=$("catbar");let u=bar.querySelector(".ul");
