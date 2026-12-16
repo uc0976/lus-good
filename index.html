@@ -95,6 +95,19 @@ html[lang^="nan-Latn"] .bar{grid-template-columns:8.5em minmax(0,1fr) 1.5em}
 .cats button{flex:none;border:0;background:none;padding:0 14px;height:48px;font-size:15px;font-weight:600;color:var(--soft);border-bottom:2px solid transparent;scroll-snap-align:start}
 .cats button:hover{color:var(--ink)}
 .cats button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+#catbar{position:relative}#catbar.ulon button[aria-pressed=true]{border-bottom-color:transparent}
+#catbar .ul{position:absolute;left:0;bottom:0;width:1px;height:2px;background:var(--ink);transform-origin:0 0;pointer-events:none;transition:transform .32s var(--ease)}
+.grid.stag>li{animation:cin .36s var(--ease) backwards;animation-delay:calc(var(--i,0)*40ms)}
+@keyframes cin{from{opacity:0;transform:translateY(10px)}}
+.veil.off .art>svg,.veil.off .art>img{filter:none;transform:none;animation:unblur .6s .12s var(--ease) backwards}
+.veil.off>span{animation:unlock .45s .12s var(--ease) forwards}
+@keyframes unblur{from{filter:blur(16px) saturate(.6);transform:scale(1.1)}}
+@keyframes unlock{to{opacity:0;visibility:hidden}}
+html.vt-theme::view-transition-old(root),html.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-theme::view-transition-new(root){z-index:1}
+html.vt-page::view-transition-old(root),html.vt-page::view-transition-new(root){animation-duration:.22s}
+html.vt-page::view-transition-group(hero){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+html.vt-page::view-transition-old(hero),html.vt-page::view-transition-new(hero){height:100%;object-fit:cover}
 /* list */
 .lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:28px 0 20px}
 .lhead h1{font-size:24px}
@@ -521,9 +534,36 @@ const stars=v=>`<span class="stars" role="img" aria-label="${esc(t().rateLbl(v))
 const art=(key,o={})=>`<div class="art${o.alt?" alt":""}"><svg viewBox="0 0 120 120" aria-hidden="true">${ART[key]||ART.tin}</svg>${o.rk?`<span class="rk ${o.rk}" title="${t().grade} ${o.rk}">${o.rk}</span>`:""}</div>`;
 const photo=(k,alt,rk)=>`<div class="art photo"><img src="${esc(k)}" loading="lazy" alt="${esc(alt)}" decoding="async">${rk?`<span class="rk ${rk}" title="${t().grade} ${rk}">${rk}</span>`:""}</div>`;
 const thumb=(it,rk)=>it.photos?photo(it.photos[0][0],tx(it.name),rk):art(it.art,{rk});
-const card=it=>{const s=score(it),hide=it.adult&&!adultOK;return `<li class="pc${hide?" nsfw":""}"><a href="#r-${it.id}">${hide?`<div class="veil">${thumb(it)}<span>${IC.lock}${t().adultTag}</span></div>`:thumb(it,grade(s))}<h3>${esc(tx(it.name))}</h3><span class="rate">${stars(s)} ${s.toFixed(1)}</span><span class="price">${money(it.price)}</span></a></li>`};
+const card=it=>{const s=score(it),hide=it.adult&&!adultOK,uv=it.adult&&!hide&&unveil;return `<li class="pc${hide?" nsfw":""}"><a href="#r-${it.id}">${hide?`<div class="veil">${thumb(it)}<span>${IC.lock}${t().adultTag}</span></div>`:uv?`<div class="veil off">${thumb(it,grade(s))}<span aria-hidden="true">${IC.lock}${t().adultTag}</span></div>`:thumb(it,grade(s))}<h3>${esc(tx(it.name))}</h3><span class="rate">${stars(s)} ${s.toFixed(1)}</span><span class="price">${money(it.price)}</span></a></li>`};
 const $=id=>document.getElementById(id);
 const app=$("app"),q=$("q"),top=$("top");
+/* ---------- 轉場動畫：不支援或「減少動態效果」時直接切換 ---------- */
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canVT=()=>!!document.startViewTransition&&!RM();
+let unveil=false,quietGrid=false;
+function themeSwap(fn,el){
+  if(!canVT()||!el){fn();return}
+  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),h=document.documentElement;
+  h.classList.add("vt-theme");
+  const vt=document.startViewTransition(fn);
+  vt.ready.then(()=>h.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:520,easing:"cubic-bezier(.3,.6,.2,1)",pseudoElement:"::view-transition-new(root)"})).catch(()=>{});
+  vt.finished.finally(()=>h.classList.remove("vt-theme"));
+}
+const inView=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
+function morph(update,from,toFn){
+  if(!canVT()){update();return}
+  const h=document.documentElement;if(inView(from))from.style.viewTransitionName="hero";
+  h.classList.add("vt-page");quietGrid=true;
+  const vt=document.startViewTransition(()=>{try{update()}finally{quietGrid=false}const to=toFn&&toFn();if(inView(to))to.style.viewTransitionName="hero"});
+  vt.finished.finally(()=>{h.classList.remove("vt-page");app.querySelectorAll(".art").forEach(a=>a.style.viewTransitionName="")});
+}
+function placeUl(){const bar=$("catbar");let u=bar.querySelector(".ul");
+  const b=bar.querySelector("[aria-pressed=true]");
+  if(!b||!b.offsetWidth){bar.classList.remove("ulon");placeUl.p=null;return}
+  if(!u){u=document.createElement("i");u.className="ul";u.setAttribute("aria-hidden","true");bar.appendChild(u)}
+  const p=placeUl.p,to=[b.offsetLeft,b.offsetWidth],tf=v=>`translateX(${v[0]}px) scaleX(${v[1]})`;
+  if(p&&!RM()){u.style.transition="none";u.style.transform=tf(p);u.offsetWidth;u.style.transition=""}
+  u.style.transform=tf(to);bar.classList.add("ulon");placeUl.p=to}
 
 /* theme: applied on <body> so the host frame's own setting can't override it */
 function isDark(){if(mode!=="system")return mode==="dark";const h=document.documentElement.dataset.theme;return h?h==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
@@ -549,7 +589,7 @@ function chrome(){{$("fnote").hidden=true;const z=$("zone");z.hidden=!ZONE;z.set
   $("mtitle").textContent=it?tx(it.name):"";
   const sc=it?"":scope();
   $("catbar").parentElement.hidden=CATS.length<2;
-  $("catbar").innerHTML=[["all",T0.all],...CATS.map(c=>[c,catName(c)])].map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${sc===k}">${esc(l)}</button>`).join("");
+  $("catbar").innerHTML=[["all",T0.all],...CATS.map(c=>[c,catName(c)])].map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${sc===k}">${esc(l)}</button>`).join("");placeUl();
   $("tabs").innerHTML=[["all",IC.home,T0.tabHome],["v-buy",IC.buy,T0.tabBuy],["v-no",IC.no,T0.tabNo],["set",IC.set,T0.tabSet]].map(([k,i,l])=>`<button type="button" data-tab="${k}" aria-pressed="${k===sc||(k==="all"&&!sc.startsWith("v-"))}">${i}<span>${l}</span></button>`).join("");
 }
 
@@ -561,7 +601,7 @@ function filtered(){
   return a.sort({new:(x,y)=>y.date.localeCompare(x.date),score:(x,y)=>score(y)-score(x),lo:(x,y)=>x.price-y.price,hi:(x,y)=>y.price-x.price}[st.sort]);
 }
 const nFilters=()=>(st.vs.length&&scope().startsWith("v-")?0:st.vs.length)+(st.pr?1:0)+(st.gr.length?1:0)+(st.sort!=="new"?1:0);
-function list(){
+function list(quiet){
   if(!ZONE&&st.cat==="成人用品"&&!adultOK){gate(null);return}
   const T0=t(),sc=scope();
   const title=st.q.trim()?T0.searchFor(st.q.trim()):sc==="v-buy"?T0.buyList:sc==="v-no"?T0.bombs:st.cat?catName(st.cat):T0.allReviews;
@@ -569,13 +609,15 @@ function list(){
    <button class="fbtn" type="button" id="openF">${IC.filter}<span class="lg">${T0.filterSort}</span><span class="sm">${T0.filterShort}</span><b id="nf" hidden></b></button></div>
    ${!ZONE&&st.cat==="成人用品"?`<div class="anote"><p>${T0.adultNote} <button type="button" id="hideA">${T0.adultHide}</button></p><label class="amix"><input type="checkbox" id="mixA"${adultMix?" checked":""}> ${T0.adultMix}</label></div>`:""}<ul class="grid" id="grid"></ul></div>`;
   $("openF").onclick=openFilters;if($("hideA"))$("hideA").onclick=hideAdult;if($("mixA"))$("mixA").onchange=e=>setMix(e.target.checked);
-  drawGrid();
+  drawGrid(!quiet&&!quietGrid);
 }
-function drawGrid(){
+function drawGrid(anim){
   const a=filtered(),g=$("grid");if(!g)return;
   $("cnt").textContent=t().n(a.length);
   const n=nFilters(),nf=$("nf");nf.hidden=!n;nf.textContent=n;
   g.innerHTML=a.length?a.map(card).join(""):`<li class="empty">${t().empty}<button type="button" id="clr">${t().clearAll}</button></li>`;
+  g.classList.toggle("stag",!!anim&&!RM());if(anim)[...g.children].forEach((l,i)=>l.style.setProperty("--i",Math.min(i,7)));
+  if(unveil)setTimeout(()=>unveil=false,900);
   const c=$("clr");if(c)c.onclick=()=>{st={cat:"",vs:[],pr:"",gr:[],q:"",sort:st.sort};q.value="";syncQ();render()};
   const sb=$("showN");if(sb)sb.textContent=t().show(a.length);
 }
@@ -605,7 +647,7 @@ function openSettings(){
   <div class="sh-f"><button type="button" class="pri" data-close>${T0.done}</button></div>`;
   $("sform2").onchange=e=>{
     if(e.target.name==="lang"){L=e.target.value;put("lu-lang",L);render();openSettings();return}
-    if(e.target.name==="mode"){mode=e.target.value;put("lu-theme",mode);applyTheme()}
+    if(e.target.name==="mode"){const was=isDark();mode=e.target.value;put("lu-theme",mode);if(isDark()!==was)themeSwap(applyTheme,e.target.closest("label"));else applyTheme()}
   };
   showSheet(d);
 }
@@ -680,7 +722,7 @@ const hideAdult=()=>{try{sessionStorage.removeItem("lu-adult");localStorage.remo
 function gate(it){const T0=t();
   app.innerHTML=`<div class="wrap"><section class="agegate" role="dialog" aria-modal="false" aria-labelledby="ag-h" aria-describedby="ag-p">${IC.lock}<h1 id="ag-h">${T0.ageQ}</h1><p id="ag-p">${T0.ageNote}</p>
   <div class="agebtns"><button type="button" class="no" id="ageNo">${T0.ageNo}</button><button type="button" class="yes" id="ageYes">${T0.ageYes}</button></div></section></div>`;
-  $("ageYes").onclick=()=>{setAdult();render();scrollTo(0,0)};$("ageNo").onclick=ZONE?()=>location.replace(location.pathname):()=>{if(st.cat==="成人用品")st={...st,cat:""};goHome()};$("ageYes").focus({preventScroll:true});}
+  $("ageYes").onclick=()=>{setAdult();unveil=true;render();scrollTo(0,0)};$("ageNo").onclick=ZONE?()=>location.replace(location.pathname):()=>{if(st.cat==="成人用品")st={...st,cat:""};goHome()};$("ageYes").focus({preventScroll:true});}
 function review(it){if(it.adult&&!adultOK){cur=it;gate(it);return}cur=it;
   const T0=t(),s=score(it),g=grade(s);
   const kw0=new Set(it.kw.map(k=>k.toLowerCase())),relSc=x=>[...new Set(x.kw.map(k=>k.toLowerCase()))].filter(k=>kw0.has(k)).length*100+(x.brand&&x.brand===it.brand?10:0)+(x.cat===it.cat?1:0)+Math.random();
@@ -781,21 +823,30 @@ function render(){if(location.hash==="#care-icons"){chrome();careRef();document.
 function goHome(){if(current())history.pushState(null,"","#home");render();scrollTo(0,0)}
 function syncQ(){$("sform").classList.toggle("has",!!q.value)}
 let navd=false;
-addEventListener("hashchange",()=>{navd=true;render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{navd=true;const was=document.body.classList.contains("detail")?cur:null,nx=current();
+  if(was&&!nx){morph(()=>{render();scrollTo(0,0)},app.querySelector(".head>.art"),()=>app.querySelector(`.pc a[href="#r-${CSS.escape(was.id)}"] .art`));return}
+  render();scrollTo(0,0)});
+/* 點商品卡：照片飛到文章頁 */
+app.addEventListener("click",e=>{const a=e.target.closest(".pc a");
+  if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!canVT()||a.closest(".nsfw"))return;
+  const h=a.getAttribute("href");if(!h||!h.startsWith("#r-")||h===location.hash)return;
+  e.preventDefault();
+  morph(()=>{history.pushState(null,"",h);navd=true;render();scrollTo(0,0)},a.querySelector(".art"),()=>app.querySelector(".head>.art"))});
+addEventListener("resize",()=>{placeUl.p=null;placeUl()});if(document.fonts)document.fonts.ready.then(()=>{placeUl.p=null;placeUl()});
 $("catbar").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c;st={...st,cat:c==="all"?"":c,vs:[]};goHome();b.scrollIntoView({inline:"nearest",block:"nearest"})});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;const k=b.dataset.tab;
   if(k==="set"){openSettings();return}st={...st,cat:"",vs:k==="all"?[]:[k.slice(2)]};goHome()});
 $("sform").onsubmit=e=>{e.preventDefault();st.q=q.value;q.blur();if(current())goHome();else render()};
-q.addEventListener("input",()=>{st.q=q.value;syncQ();if(!current())list()});
+q.addEventListener("input",()=>{st.q=q.value;syncQ();if(!current())list(1)});
 const toZone=()=>{const u=new URL(location.href);u.search="?"+CONFIG.adultKey;u.hash="home";location.href=u.href};
 if(!ZONE){q.addEventListener("input",()=>{if(/^\s*(18\+|１８＋|r18)\s*$/i.test(q.value)){q.value="";st.q="";toZone()}});
  let taps=0,tt=0;document.querySelector(".logo").addEventListener("click",()=>{clearTimeout(tt);if(++taps>=5){taps=0;toZone();return}tt=setTimeout(()=>taps=0,1500)})}
-$("qx").onclick=()=>{q.value="";st.q="";syncQ();q.focus();if(!current())list()};
+$("qx").onclick=()=>{q.value="";st.q="";syncQ();q.focus();if(!current())list(1)};
 $("msearch").onclick=()=>{top.classList.add("searching");q.focus()};
 $("cancel").onclick=()=>{top.classList.remove("searching");q.value="";st.q="";syncQ();if(!current())list()};
 $("back").onclick=()=>{if(navd)history.back();else goHome()};
 $("lang").onclick=openSettings;
-$("theme").onclick=()=>{mode=isDark()?"light":"dark";put("lu-theme",mode);applyTheme()};
+$("theme").onclick=e=>{mode=isDark()?"light":"dark";put("lu-theme",mode);themeSwap(applyTheme,e.currentTarget)};
 chrome();app.innerHTML=`<div class="wrap"><p class="loading">${t().loading}</p></div>`;
 loadData().then(render).catch(e=>{console.error(e);app.innerHTML=`<div class="wrap"><p class="loading">${t().loadErr}</p></div>`});
 }

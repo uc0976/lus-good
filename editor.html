@@ -97,6 +97,19 @@ html[lang^="nan-Latn"] .bar{grid-template-columns:8.5em minmax(0,1fr) 1.5em}
 .cats button{flex:none;border:0;background:none;padding:0 14px;height:48px;font-size:15px;font-weight:600;color:var(--soft);border-bottom:2px solid transparent;scroll-snap-align:start}
 .cats button:hover{color:var(--ink)}
 .cats button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+#catbar{position:relative}#catbar.ulon button[aria-pressed=true]{border-bottom-color:transparent}
+#catbar .ul{position:absolute;left:0;bottom:0;width:1px;height:2px;background:var(--ink);transform-origin:0 0;pointer-events:none;transition:transform .32s var(--ease)}
+.grid.stag>li{animation:cin .36s var(--ease) backwards;animation-delay:calc(var(--i,0)*40ms)}
+@keyframes cin{from{opacity:0;transform:translateY(10px)}}
+.veil.off .art>svg,.veil.off .art>img{filter:none;transform:none;animation:unblur .6s .12s var(--ease) backwards}
+.veil.off>span{animation:unlock .45s .12s var(--ease) forwards}
+@keyframes unblur{from{filter:blur(16px) saturate(.6);transform:scale(1.1)}}
+@keyframes unlock{to{opacity:0;visibility:hidden}}
+html.vt-theme::view-transition-old(root),html.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-theme::view-transition-new(root){z-index:1}
+html.vt-page::view-transition-old(root),html.vt-page::view-transition-new(root){animation-duration:.22s}
+html.vt-page::view-transition-group(hero){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+html.vt-page::view-transition-old(hero),html.vt-page::view-transition-new(hero){height:100%;object-fit:cover}
 /* list */
 .lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:28px 0 20px}
 .lhead h1{font-size:24px}
