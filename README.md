@@ -15,7 +15,7 @@ photos/             商品照片
 
 1. 登入 [GitHub](https://github.com)（沒有帳號就先註冊）。
 2. 右上角 **+** → **New repository**。
-   - Repository name：例如 `lu-goods`
+   - Repository name：例如 `lus-good`
    - 選 **Public**（免費帳號的 GitHub Pages 需要公開的 repository）
    - 按 **Create repository**。
 3. 在新的 repository 頁面點 **uploading an existing file**（或 **Add file → Upload files**）。
@@ -23,7 +23,7 @@ photos/             商品照片
 5. 到 **Settings → Pages**：
    - Source 選 **Deploy from a branch**
    - Branch 選 **main**、資料夾選 **/(root)**，按 **Save**。
-6. 等 1～2 分鐘，重新整理 Pages 設定頁，上方會出現網址，例如 `https://你的帳號.github.io/lu-goods/`。
+6. 等 1～2 分鐘，重新整理 Pages 設定頁，上方會出現網址，例如 `https://你的帳號.github.io/lus-good/`。
 
 ## 二、把資料匯入 Google 試算表
 
@@ -85,3 +85,12 @@ photos/             商品照片
 **注意**
 - 草稿只存在那支手機的瀏覽器裡。清除瀏覽器資料會一起刪掉，重要的草稿可以按「下載這篇 .md」備份。
 - 網站改版後，請我重新產生 `editor.html`，預覽才會跟上新樣式。
+
+## 字型
+
+網站全站使用「源流明體 GenRyuMin2 TW」（SIL OFL 1.1，作者 But Ko），放在 `fonts/` 資料夾，已切成小檔：
+- `genryu-m-0` / `genryu-b-0`：網站目前用到的字，打開網頁一定會下載
+- 其他編號：Big5 常用字，頁面有用到才下載
+- 字型裡沒有的字，會改用 Cardo、Noto Serif TC 或系統字型顯示
+
+之後新文章用到很多新字時，可以請 Claude 重新執行 `make_fonts.py` 更新 `fonts/`。

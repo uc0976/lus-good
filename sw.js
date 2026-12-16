@@ -1,8 +1,10 @@
 /* 小路的好物分享：心得編輯器的離線快取
    只處理編輯器需要的檔案；網站首頁與試算表資料照常走網路，不受影響。 */
-const VERSION = 'lu-editor-v2';
+const VERSION = 'lu-editor-v3';
 const CORE = [
   'editor.html',
+  'fonts/genryu-m-0.woff2',
+  'fonts/genryu-b-0.woff2',
   'https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js'
 ];
@@ -21,6 +23,7 @@ const isEditorPage = url => url.origin === location.origin && /\/editor\.html$/.
 const isCached = (url, req) =>
   CORE.some(p => new URL(p, location.href).href === url.href) ||
   url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' ||
+  (url.origin === location.origin && url.pathname.includes('/fonts/')) ||
   (url.origin === location.origin && url.pathname.includes('/photos/') && /editor\.html/.test(req.referrer));
 
 /* 編輯器頁面：先試網路（最多等 3 秒），拿到新版就更新快取；沒網路就用快取 */
