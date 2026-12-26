@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>3D｜有路用</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#b9a68e;--ink:#241d15;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "GenRyuMin","Noto Serif TC","Songti TC",serif;overflow:hidden;transition:background .4s}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<style>
+header{padding:22px 76px 0 clamp(18px,4vw,48px);position:relative;z-index:1;pointer-events:none}
+h1{margin:0;font-size:clamp(26px,4.6vw,44px);line-height:1.15;font-weight:700;text-wrap:balance}
+header p{margin:8px 0 0;max-width:34em}
+</style>
+<header><h1 id="name"></h1><p id="note"></p></header>
+<style>
+main{position:relative}#stage{position:static}
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+</style>
+<div id="stage" role="img" aria-label="可以拖曳旋轉的 3D 商品"></div>
+<style>
+footer{pointer-events:none;padding:0 clamp(8px,3vw,36px) max(16px,env(safe-area-inset-bottom));position:relative;z-index:1}
+footer button,footer input{pointer-events:auto}
+#views{display:flex;justify-content:center;gap:2px;margin-bottom:8px}
+#items{display:flex;overflow-x:auto;scrollbar-width:none;pointer-events:auto;overscroll-behavior-x:contain;max-width:860px;margin:auto;border-top:1px solid var(--ink)}
+#items button{flex:1 0 auto;white-space:nowrap;padding:8px 12px;line-height:1.3;border-top:4px solid transparent}
+#items [aria-pressed=true]{border-top-color:var(--ink);font-weight:700}
+#peel{display:flex;align-items:center;justify-content:center;gap:12px;max-width:520px;margin:0 auto 6px;padding:0 8px}
+#peel[hidden],#items[hidden]{display:none}#peel input{flex:1;height:44px;accent-color:var(--ink);cursor:pointer}#peel button{flex:none;width:92px;border:1px solid var(--ink)}
+
+#legal{margin:10px auto 0;max-width:46em;text-align:center;font-size:12px;line-height:1.5;text-wrap:balance}
+#views button{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+</style>
+<footer><div id="peel" hidden><button id="peelBtn">撕開</button><input id="peelR" type="range" min="0" max="1000" value="0" aria-label="撕開程度"></div><div id="views" role="group" aria-label="角度"><button data-a="0">正面</button><button data-a="90">側面</button><button data-a="180">背面</button><button data-a="-32">斜角</button></div>
+<div id="items" role="group" aria-label="商品"></div><p id="legal"></p></footer>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const HOST=window.parent!==window&&window.parent.LU3D;
+if(!HOST)location.replace('../index.html');                       // 只能從文章裡打開（限制級商品才擋得住）
+else{
+const {ui:UI,lang:LANG,title:TITLE,models:IDS}=HOST,ZH=['zh','han','hl'].includes(LANG),ITEMS=IDS.map(()=>null);
+const cap=s=>ZH?s||'':'',SL=it=>ZH?it.sl:UI.sl,title=p=>IDS.length===1?TITLE:ZH?p.name:TITLE;
+document.documentElement.lang=HOST.htmlLang;
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('#views button').forEach((b,k)=>b.textContent=UI.views[k]);$('stage').ariaLabel=UI.stage;$('legal').textContent=UI.legal;
+const mods={};
+$('items').hidden=IDS.length<2;$('items').innerHTML=IDS.map((_,i)=>`<button data-i="${i}">${i+1}</button>`).join('');
+if(IDS.length>1)IDS.forEach((id,i)=>mod(id).then(m=>{ITEMS[i]=m.info;$('items').children[i].textContent=ZH?m.info.tab:i+1}).catch(()=>{}));
+const stage=$('stage'),R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:false});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.NeutralToneMapping;R.localClippingEnabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;stage.append(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(28,1,.01,5),O=new OrbitControls(C,R.domElement);
+const PM=new T.PMREMGenerator(R);let envRT=null;
+function studio(bg){const s=new T.Scene(),add=(w,h,x,y,z,v,c='#ffffff')=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(v),side:T.DoubleSide,toneMapped:false}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+ s.add(new T.Mesh(new T.SphereGeometry(20,32,16),new T.MeshBasicMaterial({color:new T.Color(.62,.62,.63),side:T.BackSide})));
+ add(9,7,-3,9,3,3.4);add(4,9,-10,2,3,3.0);add(1.6,9,10,3,1,2.6);add(5,3,3,4,-10,1.6);add(11,6,-3,5,11,2.3);add(3,8,8,-1,9,1.5);add(24,24,0,-7,0,.75,'#'+new T.Color(bg).lerp(new T.Color('#ffffff'),.6).getHexString());
+ envRT?.dispose();envRT=PM.fromScene(s,.02);S.environment=envRT.texture}
+S.environmentIntensity=.80;
+const L=new T.DirectionalLight('#fffaf3',1.5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.radius=5;L.shadow.blurSamples=20;L.shadow.bias=-.0004;L.shadow.normalBias=.0006;
+Object.assign(L.shadow.camera,{left:-.2,right:.2,top:.25,bottom:-.15,near:.05,far:1.4});S.add(L);
+// 接觸陰影：依商品底面大小畫一片柔邊影子
+const sc=document.createElement('canvas');sc.width=sc.height=256;
+const floor=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-.0004;S.add(floor);
+function shade(z,pad=.04,round){const W=z.x+pad*2,D=z.z+pad*2,g=sc.getContext('2d'),im=g.createImageData(256,256);
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){const dx=Math.max(0,Math.abs(x/255-.5)*W-z.x*.44),dz=Math.max(0,Math.abs(y/255-.5)*D-z.z*.4),dr=round?Math.max(0,Math.hypot((x/255-.5)*W,(y/255-.5)*D)-z.x/2*.86):Math.hypot(dx,dz),k=Math.max(0,1-dr/pad);im.data[(y*256+x)*4+3]=k**2.6*130}
+ g.putImageData(im,0,0);floor.material.map?.dispose();floor.material.map=new T.CanvasTexture(sc);floor.material.needsUpdate=true;floor.scale.set(W,D,1)}
+O.enableDamping=!RM;O.enablePan=false;O.maxPolarAngle=Math.PI*.56;O.autoRotate=!RM;O.autoRotateSpeed=1.6;
+const GLB_OK={};let now=0,cur=null,tw=null;const cache={};
+function mod(id){return mods[id]??=/^[\w.-]+$/.test(id)?import(new URL('../models/'+id+'.js',location.href).href):Promise.reject(Error('檔名不對：'+id))}
+const load=id=>cache[id]??=mod(id).then(async M=>{const g=await new GLTFLoader().parseAsync(Uint8Array.from(atob(M.glb),c=>c.charCodeAt(0)).buffer,'');const o=g.scene;o.traverse(m=>{if(m.isMesh){const n=m.material.name;if(m.material.normalMap&&n!=='film')m.material.normalMap.anisotropy=8;if(n==='film'){m.material.envMapIntensity=5;m.material.specularIntensity=1;m.renderOrder=2;m.userData.nosh=1}if(n==='sticker')m.renderOrder=3;if(n==='glass'||n==='bezel'){m.material.envMapIntensity=.3;m.material=new T.MeshPhysicalMaterial({color:m.material.color,roughness:.16,envMapIntensity:.45,specularIntensity:.35})}if(n==='titanium')m.material.envMapIntensity=.55;if(n==='ring'||n==='membrane'){m.material.transparent=true;m.renderOrder=n==='ring'?2:1}else if(m.material.transparent){m.material.depthWrite=false;m.userData.nosh=1}m.castShadow=!m.userData.nosh;m.receiveShadow=true;if(m.material.map)m.material.map.anisotropy=16}});
+ const bx=new T.Box3().setFromObject(o),c=bx.getCenter(new T.Vector3());o.position.sub(new T.Vector3(c.x,bx.min.y,c.z));const w=new T.Group();w.add(o);w.userData.h=bx.max.y-bx.min.y;w.userData.size=bx.getSize(new T.Vector3());
+ await M.rig?.(w,{T,C,S,O,R,floor,clamp,ease,RM,load});return w});
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x);
+let peel={v:0,to:null};
+
+function setPeel(v){peel.v=v;$('peelR').value=v*1000;cur?.userData.peel?.(v);const it=ITEMS[now];if(it.sl){$('peelBtn').textContent=SL(it)[(peel.to??v)>.5?1:0];$('peelR').ariaLabel=SL(it)[2]}if(it.say)$('note').textContent=cap(it.say(v))}
+$('peelR').oninput=e=>{peel.to=null;O.autoRotate=false;setPeel(e.target.value/1000)};
+$('peelBtn').onclick=()=>{const to=(peel.to??peel.v)>.5?0:1;O.autoRotate=false;if(ITEMS[now].face!=null&&to)turn(ITEMS[now].face);if(RM){peel.to=null;setPeel(to)}else{peel.to=to;peel.from=peel.v;peel.t=performance.now()}};
+function dist(){const z=cur.userData.size,v=Math.tan(C.fov*Math.PI/360),w=Math.hypot(z.x,z.z);return (cur.userData.fit||1)*Math.max((z.y+z.z*.3)*.5/v,w*.5/v/C.aspect)*1.14+w*.62}
+function place(deg,el=8){const a=deg*Math.PI/180,e=el*Math.PI/180,d=dist();C.position.set(Math.sin(a)*Math.cos(e)*d,O.target.y+Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d)}
+function turn(deg){O.autoRotate=false;const el=ITEMS[now].el||8;const from=O.getAzimuthalAngle()*180/Math.PI;let to=deg;while(to-from>180)to-=360;while(to-from<-180)to+=360;if(RM){place(deg,el);return}tw={from,to,el,t:performance.now()}}
+async function show(i){now=i;if(!ITEMS[i]){$('note').textContent=UI.loading;try{ITEMS[i]=(await mod(IDS[i])).info}catch(e){$('note').textContent=UI.fail;console.error(e);return}if(now!==i)return}O.autoRotate=!RM&&!ITEMS[i].peel;const p={...ITEMS[i],id:IDS[i]},r=document.documentElement.style;r.setProperty('--bg',p.bg);r.setProperty('--ink',p.ink);$('name').textContent=title(p);
+ document.querySelectorAll('#items button').forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);if(k===i){const w=b.parentElement;w.scrollTo({left:b.offsetLeft-w.offsetLeft-(w.clientWidth-b.offsetWidth)/2,behavior:RM?'auto':'smooth'})}});
+ if(!GLB_OK[p.id])$('note').textContent=UI.loading;try{const m=await load(p.id);GLB_OK[p.id]=1;if(now!==i)return;if(cur)S.remove(cur);cur=m;S.add(m);studio(p.bg);{const q=m.userData.size.length()*.75,c=L.shadow.camera;c.left=c.bottom=-q;c.right=c.top=q;c.updateProjectionMatrix()}C.zoom=1;C.updateProjectionMatrix();floor.material.opacity=p.sh||1;shade(p.foot?new T.Vector3(p.foot,0,p.foot):m.userData.size,p.pad,p.round);O.target.set(0,p.ty??m.userData.h/2,0);tw=null;m.userData.fit=p.fit;$('peel').hidden=!p.sl;peel.to=null;if(p.sl){setPeel(0);if(!RM&&p.peel){peel.from=0;peel.to=1;peel.t=performance.now()+700}}place(p.start??-32,p.el??12);const d=dist();O.minDistance=d*.35;O.maxDistance=d*1.8;$('note').textContent=cap(p.say?p.say(peel.v):p.note);window.READY=i}
+ catch(e){$('note').textContent=UI.fail;console.error(e)}}
+$('items').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('views').onclick=e=>{const b=e.target.closest('button');if(b)turn(+b.dataset.a)};
+O.addEventListener('start',()=>{O.autoRotate=false;tw=null});
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const M=stage.parentElement,H=M.clientHeight;C.aspect=w/h;C.setViewOffset(w,h,0,-stage.offsetTop,w,H);R.setSize(w,H,false);if(cur)place(Math.atan2(C.position.x,C.position.z)*180/Math.PI,ITEMS[now].el||12)});ro.observe(stage);
+function frame(t){if(peel.to!==null&&t>peel.t&&cur?.userData.peel){const k=clamp((t-peel.t)/(ITEMS[now].dur||2600)),e=ITEMS[now].dur?k:ease(k);setPeel(peel.from+(peel.to-peel.from)*e);if(k===1){peel.to=null}}if(tw){const k=Math.min(1,(t-tw.t)/600),e=1-(1-k)**3;place(tw.from+(tw.to-tw.from)*e,tw.el);if(k===1)tw=null}O.update();S.environmentRotation.y=O.getAzimuthalAngle();L.position.set(-.22,.34,.38).applyQuaternion(C.quaternion).add(O.target);L.target.position.copy(O.target);L.target.updateMatrixWorld();R.render(S,C)}
+window.V={setPeel,peel,show,place,O,frame,stop:()=>R.setAnimationLoop(null)};
+R.setAnimationLoop(t=>{if(cur)frame(t)});show(0);
+}
+</script></body></html>
