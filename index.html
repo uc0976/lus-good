@@ -766,6 +766,7 @@ function review(it){if(it.adult&&!adultOK){cur=it;gate(it);return}cur=it;
   wireGal(app);
   app.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();st={...st,cat:a.dataset.go,vs:[]};goHome()});
   buildToc(T0);
+  emit("review",{item:it,root:app});
 }
 let tocObs=null;
 function buildToc(T0){const nav=$("toc");if(tocObs){tocObs.disconnect();tocObs=null}if(!nav)return;
@@ -821,7 +822,7 @@ function buildItems(rows,trs){
       name:txt("名稱"),one:txt("一句話結論"),store:txt("通路"),kw:String(r["關鍵字"]??"").split(/[,，、\n]+/).map(x=>x.trim()).filter(Boolean),st:st.length?st:[[{zh:"—"},null,0]],
       pros:listObj("優點"),cons:listObj("缺點"),colors:colors.length?colors:null,feats:pairs("商品特色"),mats:pairs("規格與材質"),
       care:care.length?care:null,limits:String(r["使用注意"]??"").trim()?txt("使用注意"):null,
-      art:String(r["插圖"]??"").trim()||"tin",photos:photos.length?photos:null,credit:String(r["圖片來源"]??"").trim()?txt("圖片來源"):null,md,later};
+      art:String(r["插圖"]??"").trim()||"tin",photos:photos.length?photos:null,credit:String(r["圖片來源"]??"").trim()?txt("圖片來源"):null,md,later,raw:r};
   });
 }
 async function loadData(){
@@ -834,7 +835,7 @@ async function loadData(){
 function render(){if(location.hash==="#care-icons"){chrome();careRef();document.title=t().careRef+"｜"+t().site;return}const it=current();chrome();
   const site=ZONE?t().zone+"｜"+t().site:t().site;
   if(ZONE&&!adultOK){gate(null);document.title=site;return}
-  if(it){review(it);document.title=tx(it.name)+"｜"+site}else{list();document.title=site}}
+  if(it){review(it);document.title=tx(it.name)+"｜"+site}else{list();document.title=site;emit("list",{root:app})}}
 function goHome(){if(current())history.pushState(null,"","#home");render();scrollTo(0,0)}
 function syncQ(){$("sform").classList.toggle("has",!!q.value)}
 let navd=false;
@@ -854,6 +855,17 @@ $("cancel").onclick=()=>{top.classList.remove("searching");q.value="";st.q="";sy
 $("back").onclick=()=>{if(navd)history.back();else goHome()};
 $("lang").onclick=openSettings;
 $("theme").onclick=e=>{mode=isDark()?"light":"dark";put("lu-theme",mode);themeSwap(applyTheme,e.currentTarget)};
+/* ---------- 外掛 ----------
+   plugins.json 列出要載入的檔案，每個都放在 plugins/ 資料夾。要加新功能就加檔案、在清單多一行，不用改這裡。
+   外掛檔要寫 export default function(LU,設定){…}，用 LU.on("review"|"list",函式) 接在頁面畫好之後。
+   LU.col(商品,"欄名") 可以讀商品分頁的任何一欄。外掛出錯只會印在主控台，不影響文章。 */
+const HOOK={};let NOW=null;
+function emit(ev,d){NOW=[ev,d];(HOOK[ev]||[]).forEach(f=>{try{f(d)}catch(e){console.error("外掛錯誤",e)}})}
+window.LU={on(ev,f){(HOOK[ev]=HOOK[ev]||[]).push(f);if(NOW&&NOW[0]===ev)f(NOW[1])},col:(it,name)=>String(it.raw?.[name]??"").trim(),t,tx,esc,get lang(){return L},get items(){return ITEMS}};
+fetch("plugins.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(ps=>ps.forEach(p=>{
+  if(p.on===false||!/^[\w-]+\.js$/.test(p.file))return;
+  import(new URL("plugins/"+p.file,location.href.split(/[?#]/)[0]).href).then(m=>m.default(window.LU,p)).catch(e=>console.error("外掛載入失敗："+p.file,e))})).catch(e=>console.warn("沒有讀到 plugins.json",e));
+
 chrome();app.innerHTML=`<div class="wrap"><p class="loading">${t().loading}</p></div>`;
 loadData().then(render).catch(e=>{console.error(e);app.innerHTML=`<div class="wrap"><p class="loading">${t().loadErr}</p></div>`});
 }

@@ -86,6 +86,44 @@ photos/             商品照片
 - 草稿只存在那支手機的瀏覽器裡。清除瀏覽器資料會一起刪掉，重要的草稿可以按「下載這篇 .md」備份。
 - 網站改版後，請我重新產生 `editor.html`，預覽才會跟上新樣式。
 
+## 七、外掛與 3D 模型
+
+`index.html` 只負責文章。其他功能都是「外掛」，放在旁邊的檔案，新增功能不用改 `index.html`。
+
+```
+plugins.json            外掛清單
+plugins/viewer3d.js     外掛：文章裡的「看 3D」按鈕
+plugins/viewer3d.html   3D 檢視畫面
+models/商品名稱.js       一個商品一個 3D 模型
+```
+
+**讓某篇文章出現「看 3D」**
+1. 把模型檔上傳到 `models` 資料夾。
+2. 在試算表「商品」分頁的 `3D` 欄填 `Y`（檔名跟商品 id 一樣時），或直接填檔名。兩個以上用逗號隔開，例如 `sagami-original-001, sagami-blister`。
+
+**新增外掛**
+1. 把新的 `.js` 上傳到 `plugins` 資料夾。
+2. 在 `plugins.json` 加一行，注意每行之間要有逗號，最後一行不用：
+
+```
+[
+  { "file": "viewer3d.js", "on": true },
+  { "file": "new-feature.js", "on": true }
+]
+```
+
+檔名只能用英文、數字、`-` 和 `_`。想暫時關掉某個外掛，把 `true` 改成 `false`。
+
+**外掛的寫法**（給 Claude 或工程師看）
+
+```js
+export default function (LU, 設定) {
+  LU.on('review', ({ item, root }) => {  // 文章頁畫好之後；列表頁用 'list'
+    LU.col(item, '欄名');                 // 讀「商品」分頁的任何一欄
+  });
+}
+```
+
 ## 字型
 
 網站全站使用「源流明體 GenRyuMin2 TW」（SIL OFL 1.1，作者 But Ko），放在 `fonts/` 資料夾，已切成小檔：
