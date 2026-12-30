@@ -560,6 +560,7 @@ function wbFilter(bg){const k=Math.round(bg*100),id="wbg"+k;
   return id}
 function wbRead(im){const c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d",{willReadFrequently:true});
   x.drawImage(im,0,0,32,32);const d=x.getImageData(0,0,32,32).data;
+  if([0,31,992,1023].every(p=>Math.min(d[p*4],d[p*4+1],d[p*4+2])>=250))return"";      // 四個角已經是純白：本來就是白底，商品靠近邊緣也不調
   const edge=f=>{const L=[],S=[];for(let i=0;i<32;i++)for(let j=0;j<2;j++){const[px,py]=f(i,j),o=(py*32+px)*4,r=d[o],g=d[o+1],b=d[o+2];L.push((r+g+b)/3);S.push(Math.max(r,g,b)-Math.min(r,g,b))}
     L.sort((a,b)=>a-b);S.sort((a,b)=>a-b);return[L[12],S[51]]};
   const bg=[edge((i,j)=>[i,j]),edge((i,j)=>[i,31-j]),edge((i,j)=>[j,i]),edge((i,j)=>[31-j,i])].filter(([l,sat])=>l>=195&&sat<=16);
