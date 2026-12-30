@@ -51,6 +51,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const HOST=window.parent!==window&&window.parent.LU3D;
 if(!HOST)location.replace('../index.html');                       // 只能從文章裡打開（限制級商品才擋得住）
 else{
+// 沿用文章頁的源流明體，台語罕用字（𬦰、𠢕、𤲍）才不會變成方框
+{const F=[];for(const s of window.parent.document.styleSheets){let R;try{R=s.cssRules}catch{continue}for(const r of R)if(r instanceof window.parent.CSSFontFaceRule)F.push(r.cssText.replace(/url\("?([^")]+)"?\)/g,(_,u)=>`url("${new URL(u,window.parent.document.baseURI).href}")`))}
+ document.head.append(Object.assign(document.createElement('style'),{textContent:F.join('')}))}
 const {ui:UI,lang:LANG,title:TITLE,models:IDS}=HOST,ZH=['zh','han','hl'].includes(LANG),ITEMS=IDS.map(()=>null);
 const cap=s=>s&&typeof s==='object'?s[LANG]??s.zh:ZH?s||'':'',SL=it=>ZH?it.sl:UI.sl,title=p=>IDS.length===1?TITLE:ZH?p.name:TITLE;
 document.documentElement.lang=HOST.htmlLang;
