@@ -110,15 +110,15 @@ export function rig(w,{T,C,clamp,ease}){
    for(const[sx,sv,a]of[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]])for(let k=0;k<=7;k++,n++){const t=(a+k/7)*Math.PI/2,m=bv*(1-Math.abs(Math.cos(t))),x=sx*(HR-m)*Math.cos(f),v=(sv*(th/2-bv)+bv*Math.sin(t))/th+.5;P.push(x,q[1]+(o[1]-q[1])*v+m*Math.sin(f),q[0]+(o[0]-q[0])*v)}}
   for(let c=0;c<pr.length-1;c++)for(let k=0;k<n;k++){const m=(k+1)%n,a=c*n,b=a+n;I.push(a+k,b+m,b+k,a+k,a+m,b+m)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);add(smooth(g,50),white,drawer,0,0,B)}
- const W=.098,RR=.035,TH=.0022,S0=.052,S1=.1375,FL=W-RR;
- // 側板：平的，開六個長圓孔
- {const s=new T.Shape();s.moveTo(-FL,S0);s.lineTo(FL,S0);s.lineTo(FL,S1);s.lineTo(-FL,S1);s.closePath();
-  for(let i=0;i<6;i++){const x=(i-2.5)*.0195,h=new T.Path();h.absarc(x,.079,.0024,Math.PI,TP);h.absarc(x,.121,.0024,0,Math.PI);h.closePath();s.holes.push(h)}
-  for(const x of[-W,W-TH])add(smooth(new T.ExtrudeGeometry(s,{depth:TH,bevelEnabled:false,curveSegments:14}).rotateY(Math.PI/2)),coat,drawer,x);
-  for(const q of[-1,1])for(let i=0;i<6;i++){const o=add(new T.CapsuleGeometry(.0032,.042,8,20),coat,drawer,q*W,.1,(i-2.5)*.0195-.0050);o.scale.x=.55}}
- for(const q of[1,-1]){const c=(h,r)=>{const p=square(h,r).filter(([,z])=>q*z>=FL-1e-9);p.sort((a,b)=>Math.atan2(q*a[1]-FL+1e-6,a[0])-Math.atan2(q*b[1]-FL+1e-6,b[0]));return p};add(up([...c(W,RR),...c(W-TH,RR-TH).reverse()],S0,S1),coat,drawer)}
- const sq=(h,r)=>d=>square(h-d,Math.max(.002,r-d));
- add(loft(sq(W,RR),round(.043,S0+.001,.0085,.0005)),coat,drawer);
+ // 炸籃：一整個殼。下半截縮小一圈，中間的台階用來卡住烤盤
+ const W=.098,RR=.035,TH=.0022,S1=.1375,IN=.012,SH=.069;
+ {const sq=d=>square(W-d,Math.max(.002,RR-d)),arc=(d,y,r,a0,a1)=>Array.from({length:9},(_,i)=>{const a=(a0+(a1-a0)*i/8)*Math.PI/2;return[d-r*Math.cos(a),y+r*Math.sin(a)]}),lo=SH-TH;
+  add(loft(sq,[...arc(IN+.009,.0405+.009,.009,-1,0),...arc(IN-.0025,lo-.0025,.0025,2,1),...arc(.0035,lo+.0035,.0035,-1,0),[0,S1],[TH,S1],...arc(TH+.0015,SH+.0015,.0015,0,-1),...arc(IN+TH-.0012,SH-.0012,.0012,1,2),...arc(IN+TH+.007,.0427+.007,.007,0,-1)]),coat,drawer)}
+ // 側邊的透氣孔：斜斜的小凸片，一邊貼著籃壁，另一邊翹起來，開口朝後
+ {const L=.0225,WD=.0088,HH=.0036,LP=.0007,NU=12,NV=36,surf=(f,nu)=>{const P=[],I=[];for(let a=0;a<=nu;a++)for(let b=0;b<=NV;b++)P.push(...f(a/nu,b/NV*2-1));for(let a=0;a<nu;a++)for(let b=0;b<NV;b++){const q=a*(NV+1)+b,r=q+NV+1;I.push(q,q+1,r+1,q,r+1,r)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);return smooth(g,50)};
+  const top=v=>HH*Math.sqrt(Math.max(0,1-v**4)),hood=surf((u,v)=>[top(v)*Math.sin(u*Math.PI/2),v*L,-WD*Math.sqrt(Math.max(0,1-v*v))*(1-u)],NU),lip=surf((u,v)=>[Math.max(0,top(v)-LP*u),v*L,0],1),gap=surf((u,v)=>[Math.max(0,top(v)-LP)*(1-u),v*L,-.0003],1),slit=surf((u,v)=>[0,v*L*.93,-.0034*Math.sqrt(Math.max(0,1-v*v))*(1-u)],1);
+  const skin=coat.clone(),hole=mat('#08090a',.95,{side:T.DoubleSide});skin.side=T.DoubleSide;
+  for(const q of[-1,1])for(let i=0;i<6;i++)for(const[g,m,x]of[[hood,skin,0],[lip,skin,0],[gap,hole,0],[slit,hole,-TH-.0001]]){const o=add(g,m,drawer,q*(W+x),.1045,(i-2.5)*.0185-.004);o.rotation.x=.3;o.scale.set(q,1,-1)}}
  add(up(square(W+.0018,RR+.0018),S1-.001,S1+.0014,.0006,[square(W-TH,RR-TH)]),coat,drawer);
  add(up(square(W+.0004,RR+.0004),S1+.0010,S1+.0018,0,[square(W-TH+.0006,RR-TH+.0006)]),steel,drawer);
  // 前蓋和炸籃之間的蓋板
@@ -126,14 +126,14 @@ export function rig(w,{T,C,clamp,ease}){
   add(up([...o,...i],S1-.003,S1+.0008,.0005,[-.078,-.052,-.030,.030,.052,.078].map(x=>pill(x,.0055,.0032))),gray,drawer);add(up([...o,...i],S1-.0075,S1-.0068),cave,drawer)}
  // 炸盤
  const holes=[];for(let k=0;k<6;k++){const r=.022+k*.0115,n=Math.round(r*620);for(let i=0;i<n;i++){const a=i/n*TP+k*.3,x=r*Math.cos(a),z=r*Math.sin(a);if(Math.max(Math.abs(x),Math.abs(z))<.081&&Math.hypot(x,z)<.1)holes.push(Array.from({length:14},(_,j)=>[x+.0025*Math.cos(j/14*TP),z+.0025*Math.sin(j/14*TP)]))}}
- add(up(square(.0935,.031),.0595,.0625,.0006,holes),coat,drawer);
- {const g=new T.LatheGeometry([[.0205,0],[.0200,.0016],[.0185,.0022],[.0168,.0016],[.0155,-.0012],[0,-.0012]].map(q=>new T.Vector2(...q)),56);add(smooth(g),coat,drawer,0,.0627,0)}
+ add(up(square(.0948,.0318),SH,SH+.003,.0006,holes),coat,drawer);
+ {const g=new T.LatheGeometry([[.0205,0],[.0200,.0016],[.0185,.0022],[.0168,.0016],[.0155,-.0012],[0,-.0012]].map(q=>new T.Vector2(...q)),56);add(smooth(g),coat,drawer,0,SH+.0032,0)}
  // 炸盤上的食物
  let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
  for(const[x,z,r]of[[-.045,-.038,.021],[.006,-.05,.019],[.05,-.03,.022],[-.02,.002,.02],[.032,.018,.02],[-.056,.024,.02],[-.008,.05,.021],[.052,.056,.017]]){
   const g=new T.IcosahedronGeometry(1,14),p=g.attributes.position,v=V(),f=Array.from({length:9},(_,i)=>[V(rnd()-.5,rnd()-.5,rnd()-.5).normalize().multiplyScalar(i<3?2.2:i<6?7:16),rnd()*6,i<3?.09:i<6?.035:.014]),col=[],c0=new T.Color('#b8691f'),c1=new T.Color('#e6ab52'),c=new T.Color();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let d=0;for(const[k,o,a]of f)d+=Math.sin(v.dot(k)+o)*a;v.multiplyScalar(1+d);p.setXYZ(i,v.x*r,v.y*r*.62,v.z*r*.8);c.copy(c0).lerp(c1,clamp(.55+d*3)).toArray(col,i*3)}
-  g.setAttribute('color',new T.Float32BufferAttribute(col,3));add(smooth(g,60),new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),drawer,x,.0625+r*.55,z).rotation.y=rnd()*6}
+  g.setAttribute('color',new T.Float32BufferAttribute(col,3));add(smooth(g,60),new T.MeshStandardMaterial({vertexColors:true,roughness:.85}),drawer,x,SH+.003+r*.55,z).rotation.y=rnd()*6}
  // ── 動畫：v=0 關著，v=1 拉出來 ──
  w.userData.peel=v=>{const s=ease(v);drawer.position.z=.158*s;root.position.z=-.06*s;screen(v>.03);C.zoom=1-.13*s;C.updateProjectionMatrix()};
  w.userData.peel(0);
