@@ -52,7 +52,7 @@ const HOST=window.parent!==window&&window.parent.LU3D;
 if(!HOST)location.replace('../index.html');                       // 只能從文章裡打開（限制級商品才擋得住）
 else{
 const {ui:UI,lang:LANG,title:TITLE,models:IDS}=HOST,ZH=['zh','han','hl'].includes(LANG),ITEMS=IDS.map(()=>null);
-const cap=s=>ZH?s||'':'',SL=it=>ZH?it.sl:UI.sl,title=p=>IDS.length===1?TITLE:ZH?p.name:TITLE;
+const cap=s=>s&&typeof s==='object'?s[LANG]??s.zh:ZH?s||'':'',SL=it=>ZH?it.sl:UI.sl,title=p=>IDS.length===1?TITLE:ZH?p.name:TITLE;
 document.documentElement.lang=HOST.htmlLang;
 const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('#views button').forEach((b,k)=>b.textContent=UI.views[k]);$('stage').ariaLabel=UI.stage;$('legal').textContent=UI.legal;
