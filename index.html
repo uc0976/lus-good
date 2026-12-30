@@ -457,7 +457,7 @@ const NUM=n=>`<text x="16" y="20" text-anchor="middle" font-size="${String(n).le
 const BAR1=`<path d="M7 26.5h18" ${ST}/>`,BAR2=`<path d="M7 26h18M7 29.5h18" ${ST}/>`;
 const TRI=`<path d="M16 4l13 23H3z" ${ST}/>`,SQ=`<rect x="4" y="4" width="24" height="24" ${ST}/>`,CIR=`<circle cx="16" cy="16" r="8" ${ST}/>`;
 const DOT=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.6" fill="currentColor"/>`;
-const IRON=`<path d="M5 24h22l-2-9c-1-4-4-6-8-6h-5l-1 3h6c2 0 3 1 4 3" ${ST}/>`;
+const IRON=`<path d="M3 24c.4-5.6 4-9 9.5-9h14L28 24zM26.5 15l-1.2-7H11.5" ${ST}/>`;
 const PRO=l=>`<circle cx="16" cy="16" r="11" ${ST}/>`+(l?`<text x="16" y="20.5" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" font-family="sans-serif">${l}</text>`:"");
 /* 每個代碼：[圖示, {各語言說明}] ；說明用在圖示一覽，也是沒寫說明時的預設文字 */
 const CARE={
@@ -481,10 +481,10 @@ dripdry:[SQ+`<path d="M11 9v14M16 9v14M21 9v14" ${ST}/>`,{zh:"滴乾（不脫水
 flatdry:[SQ+`<path d="M9 16h14" ${ST}/>`,{zh:"平放晾乾",en:"Dry flat"}],
 shadedry:[SQ+`<path d="M4 11l7-7M4 17L17 4" ${ST}/><path d="M9 21h14" ${ST}/>`,{zh:"陰乾（避免日照）",en:"Dry in shade"}],
 nowring:[`<path d="M5 12c3-3 5 3 8 0s5 3 8 0 5 3 6 0M5 20c3-3 5 3 8 0s5 3 8 0 5 3 6 0M5 12c-2 2-2 6 0 8M27 12c2 2 2 6 0 8" ${ST}/>`+XX,{zh:"不可擰乾",en:"Do not wring"}],
-ironlow:[IRON+DOT(15,19.5),{zh:"低溫熨燙（110°C 以下）",en:"Iron, low (max 110°C)"}],
-ironmed:[IRON+DOT(12.5,19.5)+DOT(17.5,19.5),{zh:"中溫熨燙（150°C 以下）",en:"Iron, medium (max 150°C)"}],
-ironhigh:[IRON+DOT(10.5,19.5)+DOT(15,19.5)+DOT(19.5,19.5),{zh:"高溫熨燙（200°C 以下）",en:"Iron, high (max 200°C)"}],
-nosteam:[IRON+`<path d="M9 26.5l-1.5 3M14 26.5l-1.5 3M19 26.5l-1.5 3" ${ST}/><path d="M6 25.5l15 5M21 25.5l-15 5" ${ST}/>`,{zh:"不可蒸氣熨燙",en:"No steam"}],
+ironlow:[IRON+DOT(16.5,19.7),{zh:"低溫熨燙（110°C 以下）",en:"Iron, low (max 110°C)"}],
+ironmed:[IRON+DOT(13.5,19.7)+DOT(19.5,19.7),{zh:"中溫熨燙（150°C 以下）",en:"Iron, medium (max 150°C)"}],
+ironhigh:[IRON+DOT(11.5,19.7)+DOT(16.5,19.7)+DOT(21.5,19.7),{zh:"高溫熨燙（200°C 以下）",en:"Iron, high (max 200°C)"}],
+nosteam:[`<g transform="translate(0 -5.5)">${IRON}</g><path d="M9 22.5V29M16 22.5V29M23 22.5V29M6 22l20 7.5M26 22L6 29.5" ${ST}/>`,{zh:"不可蒸氣熨燙",en:"No steam"}],
 noiron:[IRON+XX,{zh:"不要熨燙",en:"Do not iron"}],
 dryclean:[PRO("P"),{zh:"可乾洗",en:"Dry clean"}],
 drycleanF:[PRO("F"),{zh:"可乾洗（石油系溶劑）",en:"Dry clean, petroleum solvent only"}],
